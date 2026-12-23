@@ -22,4 +22,10 @@ Headings use Obviously from Adobe Fonts (kit `pqd0ndh`). Body text uses Inter.
 
 ## Distributor form
 
-Set `FORM_ENDPOINT` near the bottom of `index.html` to a URL that accepts a form POST and answers with a 2xx status. While it is empty, the form tells visitors that it isn't available and sends nothing.
+Requests go to a HubSpot form (portal `52496343`, form `087bbf3c-8fa6-4cc2-ba0c-81dbbf68e6f6`). The code is near the bottom of `index.html`.
+
+- If you change fields in HubSpot, change `HS_FIELDS` to match. A newly required HubSpot field that the site doesn't send makes every request fail.
+- Business type values must match HubSpot's Company Type options.
+- Leave CAPTCHA off in HubSpot. It rejects requests sent this way.
+- State shows only when the country is United States.
+- HubSpot has no field for Number of locations, so it goes at the top of the message.

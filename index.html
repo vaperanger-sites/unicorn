@@ -319,7 +319,8 @@ nav .btn{min-height:44px;padding:0 18px;font-size:14px}
 .fwrap .lead{margin:0 0 28px;color:var(--mute);font-size:17px;max-width:46ch}
 form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label{display:grid;gap:6px;font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
-label.full{grid-column:1/-1}
+label.full{grid-column:1/-1;margin-top:0;font-size:13px}
+label[hidden]{display:none}
 input,select,textarea{font:16px/1.4 Inter,sans-serif;color:var(--ink);background:#141417;border:1px solid #2a2a2e;border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--or);outline-offset:1px;border-color:transparent}
@@ -338,13 +339,15 @@ form .btn{grid-column:1/-1;justify-self:start;border:0;font-size:16px;min-height
     <h2 id="dist-h">Make the<br><b>winning move</b></h2>
     <p class="lead">Become a Unicorn distributor. Tell us about your business and our team will get back to you with wholesale pricing and the full spec sheet.</p>
     <form id="dform" novalidate>
-      <label>Full name<input name="name" autocomplete="name" required></label>
+      <label>First name<input name="firstname" autocomplete="given-name" required></label>
+      <label>Last name<input name="lastname" autocomplete="family-name" required></label>
       <label>Company<input name="company" autocomplete="organization" required></label>
-      <label>Business type<select name="type" required><option value="">Select one</option><option>Distributor</option><option>Wholesaler</option><option>Convenience store</option><option>Smoke shop</option><option>Gas station</option><option>Other retail</option></select></label>
-      <label>Number of locations<select name="locations"><option value="">Select one</option><option>1</option><option>2–5</option><option>6–20</option><option>21+</option></select></label>
+      <label>Business type<select name="type" required><option value="">Select one</option><option>Distributor</option><option value="Wholesale">Wholesaler</option><option value="Convenience Store">Convenience store</option><option value="Smoke Shop">Smoke shop</option><option value="Gas Station">Gas station</option><option value="Other">Other retail</option></select></label>
       <label>Email<input type="email" name="email" autocomplete="email" required></label>
-      <label>Phone<input type="tel" name="phone" autocomplete="tel"></label>
-      <label class="full">State / Country<input name="region" autocomplete="address-level1"></label>
+      <label>Phone<input type="tel" name="phone" autocomplete="tel" required></label>
+      <label>Number of locations<select name="locations"><option value="">Select one</option><option>1</option><option>2–5</option><option>6–20</option><option>21+</option></select></label>
+      <label>Country<select name="country" autocomplete="country-name" required><option value="">Select one</option><option>United States</option></select></label>
+      <label class="full" id="stateField" hidden>State<select name="state" autocomplete="address-level1" disabled><option value="">Select one</option></select></label>
       <label class="full">Message (optional)<textarea name="msg"></textarea></label>
       <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
       <button class="btn pri" type="submit">Send request</button>
@@ -575,17 +578,31 @@ const QA=[['What is Unicorn?','Unicorn Men Power Oral Film is a fast-acting subl
 ['How do I become a distributor?','Fill in the distributor form on this page. Our team will contact you with wholesale pricing and the full spec sheet.']];
 document.getElementById('qa').innerHTML=QA.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 /* form */
-const FORM_ENDPOINT=''; // URL that accepts the form POST; see README
+/* Requests go to the HubSpot form below. Field names and Business type values must match that form; see README. */
+const HS_URL='https://api.hsforms.com/submissions/v3/integration/submit/52496343/087bbf3c-8fa6-4cc2-ba0c-81dbbf68e6f6';
+const HS_FIELDS={firstname:'0-1',lastname:'0-1',email:'0-1',phone:'0-1',company:'0-1',message:'0-1',company_type:'0-2',country:'0-2',state:'0-2'};
+const COUNTRIES='Afghanistan|Åland Islands|Albania|Algeria|American Samoa|Andorra|Angola|Anguilla|Antigua & Barbuda|Argentina|Armenia|Aruba|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bermuda|Bhutan|Bolivia|Bosnia & Herzegovina|Botswana|Brazil|British Indian Ocean Territory|British Virgin Islands|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Caribbean Netherlands|Cayman Islands|Central African Republic|Chad|Chile|China|Christmas Island|Cocos (Keeling) Islands|Colombia|Comoros|Congo - Brazzaville|Congo - Kinshasa|Cook Islands|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Curaçao|Cyprus|Czechia|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Falkland Islands|Faroe Islands|Fiji|Finland|France|French Guiana|French Polynesia|Gabon|Gambia|Georgia|Germany|Ghana|Gibraltar|Greece|Greenland|Grenada|Guadeloupe|Guam|Guatemala|Guernsey|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong SAR China|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Isle of Man|Israel|Italy|Jamaica|Japan|Jersey|Jordan|Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macao SAR China|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Martinique|Mauritania|Mauritius|Mayotte|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Montserrat|Morocco|Mozambique|Myanmar (Burma)|Namibia|Nauru|Nepal|Netherlands|New Caledonia|New Zealand|Nicaragua|Niger|Nigeria|Niue|Norfolk Island|North Korea|North Macedonia|Northern Mariana Islands|Norway|Oman|Pakistan|Palau|Palestinian Territories|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Pitcairn Islands|Poland|Portugal|Puerto Rico|Qatar|Réunion|Romania|Russia|Rwanda|Samoa|San Marino|São Tomé & Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Sint Maarten|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Georgia & South Sandwich Islands|South Korea|South Sudan|Spain|Sri Lanka|St. Barthélemy|St. Helena|St. Kitts & Nevis|St. Lucia|St. Martin|St. Pierre & Miquelon|St. Vincent & Grenadines|Sudan|Suriname|Svalbard & Jan Mayen|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tokelau|Tonga|Trinidad & Tobago|Tunisia|Türkiye|Turkmenistan|Turks & Caicos Islands|Tuvalu|U.S. Virgin Islands|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Wallis & Futuna|Western Sahara|Yemen|Zambia|Zimbabwe';
+const STATES='Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming';
 const fm=document.getElementById('dform'),err=document.getElementById('ferr');
-fm.addEventListener('submit',async e=>{e.preventDefault();const bad=[...fm.querySelectorAll('[required]')].filter(x=>!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value)));
- if(bad.length){err.textContent='Please complete: '+bad.map(x=>x.closest('label').firstChild.textContent.trim()).join(', ')+'.';bad[0].focus();return}
+const country=fm.elements.country,state=fm.elements.state,stateField=document.getElementById('stateField');
+const fill=(el,list)=>list.split('|').forEach(n=>el.add(new Option(n,n)));
+fill(country,COUNTRIES);fill(state,STATES);
+/* State shows only for the United States; a disabled field is left out of the request */
+const syncState=()=>{const us=country.value==='United States';stateField.hidden=!us;state.disabled=!us;if(!us)state.value=''};
+country.addEventListener('change',syncState);syncState();
+const badField=x=>!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value.trim()))||(x.type==='tel'&&(x.value.replace(/\D/g,'').length<7||/[^\d\s+().x-]/i.test(x.value)));
+fm.addEventListener('submit',async e=>{e.preventDefault();
+ const bad=[...fm.querySelectorAll('[required]')].filter(badField);
+ if(bad.length){err.textContent='Please check: '+bad.map(x=>x.closest('label').firstChild.textContent.trim()).join(', ')+'.';bad[0].focus();return}
  err.textContent='';
- const btn=fm.querySelector('button'),data=new FormData(fm);
- if(data.get('website'))return; // honeypot: only bots fill this in
- if(!FORM_ENDPOINT){err.textContent='This form is not available yet. Please check back soon.';return}
+ const btn=fm.querySelector('button'),d=Object.fromEntries(new FormData(fm));
+ if(d.website)return; // honeypot: only bots fill this in
+ const v={...d,company_type:d.type,message:[d.locations&&'Number of locations: '+d.locations,d.msg.trim()].filter(Boolean).join('\n\n')};
+ const fields=Object.entries(HS_FIELDS).filter(([n])=>v[n]&&v[n].trim()).map(([name,objectTypeId])=>({objectTypeId,name,value:v[name].trim()}));
  btn.disabled=true;btn.textContent='Sending…';
- try{const res=await fetch(FORM_ENDPOINT,{method:'POST',body:data,headers:{Accept:'application/json'}});
-  if(!res.ok)throw new Error(res.status);
+ try{const res=await fetch(HS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields,context:{pageUri:location.origin+location.pathname,pageName:document.title}})});
+  if(!res.ok){const t=await res.text();console.error('HubSpot',res.status,t);
+   err.textContent=/EMAIL/.test(t)?'Please check your email address and try again.':'Your request could not be sent. Please try again.';return}
   document.getElementById('distributor').classList.add('sent')}
  catch(x){err.textContent='Your request could not be sent. Please try again.'}
  finally{btn.disabled=false;btn.textContent='Send request'}});
